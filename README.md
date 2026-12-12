@@ -250,7 +250,9 @@ Some things to be aware of:
 - The ECS architecture doesn't support signed URLs. Anyone can request any transform from the distribution, so 
   consider protecting it with AWS WAF or rate limiting.
 - CloudFront caches transforms separately for different devices, based on DIT's client hint headers.
-- DIT may not be able to fetch files whose keys contain spaces or non-ASCII characters.
+- DIT can't fetch files from S3 whose keys contain spaces, non-ASCII characters like `æøå`, or other characters that 
+  have to be URL encoded, like `#` and `%`. It returns a `RESOURCE_NOT_FOUND` error, and the transformer logs a 
+  warning. Rename these files, or use the Lambda architecture, which doesn't have this problem.
 
 ## Migrating from the AWS Serverless Image Handler transformer
 

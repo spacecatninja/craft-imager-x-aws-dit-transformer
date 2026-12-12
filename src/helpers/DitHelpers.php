@@ -166,6 +166,21 @@ class DitHelpers
     }
 
     /**
+     * URL encodes an S3 key for the ECS architecture's request path. DIT uses the path as the key without decoding
+     * it, so characters that are valid in a path are left as they are. Keys that still need encoding can't be fetched.
+     *
+     * @param string $key
+     *
+     * @return string
+     */
+    public static function encodeS3KeyPath(string $key): string
+    {
+        $safe = ['%21' => '!', '%24' => '$', '%26' => '&', '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*', '%2B' => '+', '%2C' => ',', '%3A' => ':', '%3B' => ';', '%3D' => '=', '%40' => '@'];
+
+        return strtr(self::encodePath($key), $safe);
+    }
+
+    /**
      * Returns the size of an image, or zeros if it isn't known. Paths are looked up in the webroot.
      *
      * @param Asset|string $image
@@ -388,7 +403,11 @@ class DitHelpers
                 throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'Only assets in AWS S3 volumes can be transformed when the profile\'s `sourcePath` is `s3key`. Use `url` for other images, with an origin in DIT for their host.'));
             }
 
-            $path = '/' . self::encodePath($location['key']);
+            $path = '/' . self::encodeS3KeyPath($location['key']);
+
+            if (str_contains($path, '%')) {
+                $spec->warnings[] = 'The ECS architecture of AWS DIT can not fetch files from S3 whose keys contain spaces, non-ASCII characters or characters that have to be URL encoded, so `' . $location['key'] . '` will probably return an error. Rename the file, or use the Lambda architecture.';
+            }
         }
 
         $addPath = trim($profile->addPath, '/');
