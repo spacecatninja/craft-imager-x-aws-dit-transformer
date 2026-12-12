@@ -8,6 +8,7 @@
 
 namespace spacecatninja\awsdittransformer\builders;
 
+use spacecatninja\awsdittransformer\helpers\FormatHelpers;
 use spacecatninja\awsdittransformer\models\DitProfile;
 use spacecatninja\awsdittransformer\models\TransformSpec;
 use spacecatninja\imagerx\exceptions\ImagerException;
@@ -149,8 +150,12 @@ class LambdaUrlBuilder implements UrlBuilderInterface
             $edits['stripIcc'] = true;
         }
 
+        // DIT doesn't always keep the frames of an animated GIF when it's converted to WebP, unless it's told to.
+        // It ignores this for GIFs with only one frame.
         if ($spec->singleFrame) {
             $edits['animated'] = false;
+        } elseif ($spec->sourceExtension === 'gif' && \in_array($spec->format, FormatHelpers::ANIMATED_FORMATS, true)) {
+            $edits['animated'] = true;
         }
 
         return $this->mergeParams($edits, $spec->transformerParams);
