@@ -1,6 +1,6 @@
 # AWS DIT transformer for Imager X Changelog
 
-## 1.0.0 - Unreleased
+## 1.0.0 - 2026-12-12
 
 ### Added
 - Initial release, replacing the AWS Serverless Image Handler transformer.
