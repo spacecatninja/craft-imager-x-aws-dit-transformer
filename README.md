@@ -94,8 +94,10 @@ GIFs are kept as GIFs unless `format` is set. When an animated GIF is converted 
 the Lambda architecture uses the first frame. The ECS architecture can't do that, and makes an image of all the frames 
 stacked on top of each other, so convert animated GIFs to `webp` or keep them as GIFs.
 
-`removeMetadata` removes EXIF, XMP and IPTC metadata. The color profile is kept if `preserveColorProfiles` is enabled, 
-otherwise the image is converted to sRGB.
+`removeMetadata` removes EXIF metadata, like the camera model and the GPS position, but XMP metadata is kept. The 
+color profile is kept if `preserveColorProfiles` is enabled, otherwise the image is converted to sRGB. On the Lambda 
+architecture, `removeMetadata` requires DIT 8.0.3 or later, older versions keep the EXIF metadata. Craft also removes 
+EXIF metadata from images when they're uploaded, unless its `preserveExifData` setting is enabled.
 
 ### Watermarks
 
@@ -244,6 +246,14 @@ and set it up in DIT's admin UI:
    unless the mapping has a policy, or the profile sets `policyId`. Its transformations are combined with the 
    transformer's, and DIT only uses 10 transformations per request, so keep policies for Imager X small, or leave them 
    out.
+
+DIT only loads origins, mappings and policies when its containers start. When you change them, it replaces its 
+containers with new ones, which can take several minutes. Until that's done, requests use the old configuration, so 
+with a new mapping they return an `ORIGIN_NOT_FOUND` error. If a change doesn't take effect, check the Deployments tab 
+of DIT's service in the ECS console, and force a new deployment if none was started.
+
+The transformer's `distributionUrl` is the CloudFront domain in the `CloudFrontDistributionDomainName` output of the 
+ImageProcessing nested stack in CloudFormation, not the admin UI's URL.
 
 Some things to be aware of:
 
