@@ -6,11 +6,11 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\models;
+namespace SpaceCatNinja\AwsDitTransformer\Data;
 
 use craft\base\Model;
 
-use spacecatninja\awsdittransformer\helpers\DitHelpers;
+use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
 
 /**
  * Settings for one DIT distribution.

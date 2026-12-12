@@ -6,9 +6,11 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\models;
+namespace SpaceCatNinja\AwsDitTransformer;
 
 use craft\base\Model;
+
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
 
 /**
  * Plugin settings, set in `config/imager-x-aws-dit-transformer.php`.

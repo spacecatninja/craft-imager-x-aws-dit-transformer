@@ -6,11 +6,11 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\builders;
+namespace SpaceCatNinja\AwsDitTransformer\Builders;
 
-use spacecatninja\awsdittransformer\helpers\FormatHelpers;
-use spacecatninja\awsdittransformer\models\DitProfile;
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 use spacecatninja\imagerx\exceptions\ImagerException;
 
 /**

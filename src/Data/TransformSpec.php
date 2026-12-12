@@ -6,7 +6,7 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\models;
+namespace SpaceCatNinja\AwsDitTransformer\Data;
 
 /**
  * Everything a transform needs, independent of DIT's architecture. The URL builders turn it into a URL.

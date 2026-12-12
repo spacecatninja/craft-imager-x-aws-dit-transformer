@@ -6,9 +6,9 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\helpers;
+namespace SpaceCatNinja\AwsDitTransformer\Support;
 
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 use spacecatninja\imagerx\models\ConfigModel;
 
 /**

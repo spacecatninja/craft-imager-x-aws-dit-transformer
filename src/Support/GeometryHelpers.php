@@ -6,12 +6,12 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\helpers;
+namespace SpaceCatNinja\AwsDitTransformer\Support;
 
 use Imagine\Exception\InvalidArgumentException;
 use Imagine\Image\Box;
 
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 use spacecatninja\imagerx\exceptions\ImagerException;
 use spacecatninja\imagerx\helpers\ImagerHelpers;
 

@@ -6,10 +6,10 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\builders;
+namespace SpaceCatNinja\AwsDitTransformer\Builders;
 
-use spacecatninja\awsdittransformer\models\DitProfile;
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 
 /**
  * Builds transform URLs for one of DIT's architectures.

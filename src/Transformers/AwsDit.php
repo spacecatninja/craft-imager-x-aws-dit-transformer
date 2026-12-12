@@ -6,22 +6,22 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\transformers;
+namespace SpaceCatNinja\AwsDitTransformer\Transformers;
 
 use Craft;
 use craft\base\Component;
 use craft\elements\Asset;
 
-use spacecatninja\awsdittransformer\AwsDitTransformer;
-use spacecatninja\awsdittransformer\builders\EcsUrlBuilder;
-use spacecatninja\awsdittransformer\builders\LambdaUrlBuilder;
-use spacecatninja\awsdittransformer\builders\UrlBuilderInterface;
-use spacecatninja\awsdittransformer\helpers\DitHelpers;
-use spacecatninja\awsdittransformer\helpers\FormatHelpers;
-use spacecatninja\awsdittransformer\helpers\GeometryHelpers;
-use spacecatninja\awsdittransformer\models\DitProfile;
-use spacecatninja\awsdittransformer\models\DitTransformedImageModel;
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\AwsDitTransformer;
+use SpaceCatNinja\AwsDitTransformer\Builders\EcsUrlBuilder;
+use SpaceCatNinja\AwsDitTransformer\Builders\LambdaUrlBuilder;
+use SpaceCatNinja\AwsDitTransformer\Builders\UrlBuilderInterface;
+use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
+use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
+use SpaceCatNinja\AwsDitTransformer\Support\GeometryHelpers;
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
+use SpaceCatNinja\AwsDitTransformer\Data\DitTransformedImageModel;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 use spacecatninja\imagerx\exceptions\ImagerException;
 use spacecatninja\imagerx\models\ConfigModel;
 use spacecatninja\imagerx\services\ImagerService;

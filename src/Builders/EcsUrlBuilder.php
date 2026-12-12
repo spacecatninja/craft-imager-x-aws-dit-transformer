@@ -6,10 +6,10 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\builders;
+namespace SpaceCatNinja\AwsDitTransformer\Builders;
 
-use spacecatninja\awsdittransformer\models\DitProfile;
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 
 /**
  * Builds URLs for DIT's ECS architecture: the image path, with transformations as query params.

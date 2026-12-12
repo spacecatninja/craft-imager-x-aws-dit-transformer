@@ -6,15 +6,15 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\helpers;
+namespace SpaceCatNinja\AwsDitTransformer\Support;
 
 use Craft;
 use craft\awss3\Fs as AwsS3Fs;
 use craft\elements\Asset;
 use craft\helpers\App;
 
-use spacecatninja\awsdittransformer\models\DitProfile;
-use spacecatninja\awsdittransformer\models\TransformSpec;
+use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
+use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
 use spacecatninja\imagerx\exceptions\ImagerException;
 use spacecatninja\imagerx\helpers\ImagerHelpers;
 

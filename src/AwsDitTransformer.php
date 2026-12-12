@@ -6,13 +6,13 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer;
+namespace SpaceCatNinja\AwsDitTransformer;
 
 use craft\base\Model;
 use craft\base\Plugin;
 
-use spacecatninja\awsdittransformer\models\Settings;
-use spacecatninja\awsdittransformer\transformers\AwsDit;
+use SpaceCatNinja\AwsDitTransformer\Settings;
+use SpaceCatNinja\AwsDitTransformer\Transformers\AwsDit;
 use spacecatninja\imagerx\events\RegisterTransformersEvent;
 use spacecatninja\imagerx\ImagerX;
 

@@ -6,7 +6,7 @@
  * @copyright Copyright (c) 2026 André Elvan
  */
 
-namespace spacecatninja\awsdittransformer\models;
+namespace SpaceCatNinja\AwsDitTransformer\Data;
 
 use craft\elements\Asset;
 

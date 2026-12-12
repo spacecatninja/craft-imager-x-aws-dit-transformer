@@ -35,7 +35,7 @@
     },
     "autoload": {
         "psr-4": {
-          "spacecatninja\\awsdittransformer\\": "src/"
+          "SpaceCatNinja\\AwsDitTransformer\\": "src/"
         }
     },
     "extra": {
@@ -46,6 +46,6 @@
         "hasCpSection": false,
         "changelogUrl": "https://raw.githubusercontent.com/spacecatninja/craft-imager-x-aws-dit-transformer/main/CHANGELOG.md",
         "components": {},
-        "class": "spacecatninja\\awsdittransformer\\AwsDitTransformer"
+        "class": "SpaceCatNinja\\AwsDitTransformer\\AwsDitTransformer"
     }
 }
