@@ -8,10 +8,10 @@
 
 namespace SpaceCatNinja\AwsDitTransformer\Data;
 
-use craft\elements\Asset;
+use CraftCms\Cms\Asset\Elements\Asset;
 
-use spacecatninja\imagerx\models\BaseTransformedImageModel;
-use spacecatninja\imagerx\models\TransformedImageInterface;
+use SpaceCatNinja\ImagerX\Data\BaseTransformedImageModel;
+use SpaceCatNinja\ImagerX\Data\TransformedImageInterface;
 
 /**
  * A transformed image. Its size is calculated by the transformer, which also tells DIT the exact size to make.

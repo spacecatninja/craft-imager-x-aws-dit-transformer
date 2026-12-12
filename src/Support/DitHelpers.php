@@ -8,16 +8,20 @@
 
 namespace SpaceCatNinja\AwsDitTransformer\Support;
 
-use Craft;
-use craft\awss3\Fs as AwsS3Fs;
-use craft\elements\Asset;
-use craft\helpers\App;
+use CraftCms\Cms\Asset\Data\Volume;
+use CraftCms\Cms\Asset\Elements\Asset;
+use CraftCms\Cms\Support\Env;
+use Illuminate\Filesystem\AwsS3V3Adapter;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Filesystem\LocalFilesystemAdapter;
+use Illuminate\Support\Facades\Log;
 
 use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
 use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
-use spacecatninja\imagerx\exceptions\ImagerException;
-use spacecatninja\imagerx\helpers\ImagerHelpers;
+use SpaceCatNinja\ImagerX\Exceptions\ImagerException;
+use SpaceCatNinja\ImagerX\Support\ImagerHelpers;
 
+use function CraftCms\Cms\t;
 use function SSNepenthe\ColorUtils\color;
 
 /**
@@ -28,6 +32,17 @@ use function SSNepenthe\ColorUtils\color;
  */
 class DitHelpers
 {
+    // Private Properties
+    // =========================================================================
+
+    /**
+     * The volumes' source disks. Craft builds a new disk, with a new S3 client, each time a volume with a subpath is
+     * asked for its disk.
+     *
+     * @var \WeakMap<Volume, FilesystemAdapter>|null
+     */
+    private static ?\WeakMap $sourceDisks = null;
+
     // Public Methods
     // =========================================================================
 
@@ -40,7 +55,7 @@ class DitHelpers
      */
     public static function parseEnvString(mixed $value): string
     {
-        $parsed = App::parseEnv(\is_string($value) ? $value : null);
+        $parsed = Env::parse(\is_string($value) ? $value : null);
 
         return \is_string($parsed) ? $parsed : '';
     }
@@ -85,25 +100,53 @@ class DitHelpers
     public static function getS3Location(Asset $asset): ?array
     {
         try {
-            $fs = $asset->getVolume()->getFs();
+            $disk = self::getSourceDisk($asset->getVolume());
         } catch (\Throwable $throwable) {
-            Craft::error('Could not get filesystem from image: ' . $throwable->getMessage(), __METHOD__);
+            Log::error('Could not get the disk of image: ' . $throwable->getMessage());
 
             return null;
         }
 
-        if (!$fs instanceof AwsS3Fs) {
+        if (!self::isAwsS3Disk($disk)) {
             return null;
         }
+
+        $bucket = $disk->getConfig()['bucket'] ?? '';
 
         return [
-            'bucket' => self::parseEnvString($fs->bucket),
+            'bucket' => \is_string($bucket) ? $bucket : '',
             'key' => self::getAssetKey($asset),
         ];
     }
 
     /**
-     * Returns the key of an asset in its bucket: the filesystem's subfolder, the volume's subpath and the asset's path.
+     * Returns whether a disk is in AWS S3. Disks with the `s3` driver and an endpoint that isn't AWS' are in
+     * S3-compatible services, which DIT can't read from.
+     *
+     * @param FilesystemAdapter $disk
+     *
+     * @return bool
+     */
+    public static function isAwsS3Disk(FilesystemAdapter $disk): bool
+    {
+        if (!$disk instanceof AwsS3V3Adapter) {
+            return false;
+        }
+
+        $endpoint = $disk->getConfig()['endpoint'] ?? null;
+
+        if (!\is_string($endpoint) || $endpoint === '') {
+            return true;
+        }
+
+        $host = parse_url(str_contains($endpoint, '://') ? $endpoint : 'https://' . $endpoint, PHP_URL_HOST);
+
+        return \is_string($host) && (bool)preg_match('/(^|\.)amazonaws\.com(\.cn)?$/i', $host);
+    }
+
+    /**
+     * Returns the key of an asset in its bucket: the disk's root, the volume's subpath and the asset's path. For local
+     * disks, whose root is a folder on the server, it's the volume's subpath and the asset's path.
      *
      * @param Asset $asset
      *
@@ -111,20 +154,20 @@ class DitHelpers
      */
     public static function getAssetKey(Asset $asset): string
     {
-        $parts = [];
+        $path = $asset->getPath();
 
         try {
             $volume = $asset->getVolume();
-            $fs = $volume->getFs();
-            $parts[] = self::parseEnvString($fs->subfolder ?? '');
-            $parts[] = self::parseEnvString($volume->getSubpath() ?? '');
+            $disk = self::getSourceDisk($volume);
+
+            $path = $disk instanceof LocalFilesystemAdapter
+                ? $volume->getSubpath(ensureTrailing: false) . '/' . $path
+                : $disk->path($path);
         } catch (\Throwable $throwable) {
-            Craft::error('Could not get filesystem from image: ' . $throwable->getMessage(), __METHOD__);
+            Log::error('Could not get the disk of image: ' . $throwable->getMessage());
         }
 
-        $parts[] = $asset->getPath();
-
-        return (string)preg_replace('#/+#', '/', trim(implode('/', $parts), '/'));
+        return (string)preg_replace('#/+#', '/', trim(str_replace('\\', '/', $path), '/'));
     }
 
     /**
@@ -197,7 +240,7 @@ class DitHelpers
             return [0, 0];
         }
 
-        $imageInfo = @getimagesize(App::parseEnv('@webroot') . '/' . ltrim(rawurldecode($image), '/'));
+        $imageInfo = @getimagesize(Env::parse('@webroot') . '/' . ltrim(rawurldecode($image), '/'));
 
         if (\is_array($imageInfo)) {
             return [(int)$imageInfo[0], (int)$imageInfo[1]];
@@ -223,7 +266,7 @@ class DitHelpers
         try {
             $rgb = color($color)->getRgb();
         } catch (\Throwable $throwable) {
-            Craft::warning('Could not parse color "' . $color . '": ' . $throwable->getMessage(), __METHOD__);
+            Log::warning('Could not parse color "' . $color . '": ' . $throwable->getMessage());
 
             return null;
         }
@@ -351,6 +394,20 @@ class DitHelpers
     // =========================================================================
 
     /**
+     * Returns a volume's source disk, which is only built once.
+     *
+     * @param Volume $volume
+     *
+     * @return FilesystemAdapter
+     */
+    private static function getSourceDisk(Volume $volume): FilesystemAdapter
+    {
+        self::$sourceDisks ??= new \WeakMap();
+
+        return self::$sourceDisks[$volume] ??= $volume->sourceDisk();
+    }
+
+    /**
      * Sets the bucket and key for the Lambda architecture.
      *
      * @param TransformSpec $spec
@@ -362,7 +419,7 @@ class DitHelpers
     private static function populateLambdaSource(TransformSpec $spec, Asset|string $image, DitProfile $profile): void
     {
         if (!$image instanceof Asset) {
-            throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'The Lambda architecture of AWS DIT can only transform assets in AWS S3 volumes, not external URLs or local paths.'));
+            throw new ImagerException(t('The Lambda architecture of AWS DIT can only transform assets in AWS S3 volumes, not external URLs or local paths.', category: 'imager-x-aws-dit-transformer'));
         }
 
         $location = self::getS3Location($image);
@@ -372,7 +429,7 @@ class DitHelpers
         }
 
         if ($location === null) {
-            throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'The asset "{filename}" is not in an AWS S3 volume. Set the profile\'s `defaultBucket` if its files are in a bucket.', ['filename' => $image->filename]));
+            throw new ImagerException(t('The asset "{filename}" is not in an AWS S3 volume. Set the profile\'s `defaultBucket` if its files are in a bucket.', ['filename' => $image->filename], 'imager-x-aws-dit-transformer'));
         }
 
         $spec->bucket = $location['bucket'];
@@ -394,13 +451,13 @@ class DitHelpers
             $path = self::getUrlPath($image);
 
             if ($path === null) {
-                throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'The image has no URL to make the request path from.'));
+                throw new ImagerException(t('The image has no URL to make the request path from.', category: 'imager-x-aws-dit-transformer'));
             }
         } else {
             $location = $image instanceof Asset ? self::getS3Location($image) : null;
 
             if ($location === null) {
-                throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'Only assets in AWS S3 volumes can be transformed when the profile\'s `sourcePath` is `s3key`. Use `url` for other images, with an origin in DIT for their host.'));
+                throw new ImagerException(t('Only assets in AWS S3 volumes can be transformed when the profile\'s `sourcePath` is `s3key`. Use `url` for other images, with an origin in DIT for their host.', category: 'imager-x-aws-dit-transformer'));
             }
 
             $path = '/' . self::encodeS3KeyPath($location['key']);

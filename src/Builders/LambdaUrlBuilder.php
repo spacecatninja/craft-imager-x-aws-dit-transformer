@@ -8,10 +8,10 @@
 
 namespace SpaceCatNinja\AwsDitTransformer\Builders;
 
-use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
 use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
 use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
-use spacecatninja\imagerx\exceptions\ImagerException;
+use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
+use SpaceCatNinja\ImagerX\Exceptions\ImagerException;
 
 /**
  * Builds URLs for DIT's Lambda architecture: a base64 encoded JSON request with the bucket, key and sharp edits.

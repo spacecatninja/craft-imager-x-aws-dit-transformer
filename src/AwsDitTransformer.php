@@ -8,20 +8,14 @@
 
 namespace SpaceCatNinja\AwsDitTransformer;
 
-use craft\base\Model;
-use craft\base\Plugin;
+use CraftCms\Cms\Plugin\Plugin;
+use CraftCms\Cms\Plugin\PluginSettings;
 
-use SpaceCatNinja\AwsDitTransformer\Settings;
 use SpaceCatNinja\AwsDitTransformer\Transformers\AwsDit;
-use spacecatninja\imagerx\events\RegisterTransformersEvent;
-use spacecatninja\imagerx\ImagerX;
-
-use yii\base\Event;
+use SpaceCatNinja\ImagerX\Transformers\Transformers;
 
 /**
  * Registers a transformer for Dynamic Image Transformation for Amazon CloudFront (AWS DIT) with Imager X.
- *
- * @method Settings getSettings()
  *
  * @author    André Elvan
  * @since     1.0.0
@@ -48,21 +42,26 @@ class AwsDitTransformer extends Plugin
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function register(): void
     {
-        parent::init();
+        parent::register();
 
-        Event::on(ImagerX::class,
-            ImagerX::EVENT_REGISTER_TRANSFORMERS,
-            static function(RegisterTransformersEvent $event) {
-                $event->transformers[self::TRANSFORMER_HANDLE] = AwsDit::class;
+        $this->app->singleton(Settings::class, fn() => $this->getSettings());
+    }
 
-                // Only an alias. If the old plugin is installed, it keeps its handle.
-                if (!isset($event->transformers[self::LEGACY_TRANSFORMER_HANDLE])) {
-                    $event->transformers[self::LEGACY_TRANSFORMER_HANDLE] = AwsDit::class;
-                }
-            }
-        );
+    /**
+     * Registers the transformer with Imager X.
+     *
+     * @param Transformers $transformers
+     */
+    public function boot(Transformers $transformers): void
+    {
+        $transformers->register(self::TRANSFORMER_HANDLE, AwsDit::class);
+
+        // Only an alias. If the old plugin is installed, it keeps its handle.
+        if (!$transformers->has(self::LEGACY_TRANSFORMER_HANDLE)) {
+            $transformers->register(self::LEGACY_TRANSFORMER_HANDLE, AwsDit::class);
+        }
     }
 
     // Protected Methods
@@ -71,7 +70,7 @@ class AwsDitTransformer extends Plugin
     /**
      * @inheritdoc
      */
-    protected function createSettingsModel(): ?Model
+    protected static function createSettings(): ?PluginSettings
     {
         return new Settings();
     }

@@ -8,7 +8,7 @@
 
 namespace SpaceCatNinja\AwsDitTransformer;
 
-use craft\base\Model;
+use CraftCms\Cms\Plugin\PluginSettings;
 
 use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
 
@@ -18,7 +18,7 @@ use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
  * @author    André Elvan
  * @since     1.0.0
  */
-class Settings extends Model
+class Settings extends PluginSettings
 {
     // Public Properties
     // =========================================================================

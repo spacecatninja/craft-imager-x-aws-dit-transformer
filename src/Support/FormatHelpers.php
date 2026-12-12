@@ -9,7 +9,7 @@
 namespace SpaceCatNinja\AwsDitTransformer\Support;
 
 use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
-use spacecatninja\imagerx\models\ConfigModel;
+use SpaceCatNinja\ImagerX\Data\ConfigModel;
 
 /**
  * Output format and quality.

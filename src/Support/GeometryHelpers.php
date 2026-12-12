@@ -12,8 +12,8 @@ use Imagine\Exception\InvalidArgumentException;
 use Imagine\Image\Box;
 
 use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
-use spacecatninja\imagerx\exceptions\ImagerException;
-use spacecatninja\imagerx\helpers\ImagerHelpers;
+use SpaceCatNinja\ImagerX\Exceptions\ImagerException;
+use SpaceCatNinja\ImagerX\Support\ImagerHelpers;
 
 /**
  * Calculates the crop area, resize size and output size of a transform.

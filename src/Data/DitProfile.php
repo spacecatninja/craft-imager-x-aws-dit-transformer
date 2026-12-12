@@ -8,7 +8,7 @@
 
 namespace SpaceCatNinja\AwsDitTransformer\Data;
 
-use craft\base\Model;
+use CraftCms\Cms\Component\Component;
 
 use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
 
@@ -18,7 +18,7 @@ use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
  * @author    André Elvan
  * @since     1.0.0
  */
-class DitProfile extends Model
+class DitProfile extends Component
 {
     // Const Properties
     // =========================================================================
@@ -95,11 +95,11 @@ class DitProfile extends Model
     // =========================================================================
 
     /**
-     * @inheritdoc
+     * @param array|object $config
      */
-    public function init(): void
+    public function __construct(array|object $config = [])
     {
-        parent::init();
+        parent::__construct($config);
 
         // Resolve any settings that might be set to an environment variable in the config file
         $this->distributionUrl = DitHelpers::parseEnvString($this->distributionUrl);

@@ -8,24 +8,25 @@
 
 namespace SpaceCatNinja\AwsDitTransformer\Transformers;
 
-use Craft;
-use craft\base\Component;
-use craft\elements\Asset;
+use CraftCms\Cms\Asset\Elements\Asset;
+use Illuminate\Support\Facades\Log;
 
-use SpaceCatNinja\AwsDitTransformer\AwsDitTransformer;
 use SpaceCatNinja\AwsDitTransformer\Builders\EcsUrlBuilder;
 use SpaceCatNinja\AwsDitTransformer\Builders\LambdaUrlBuilder;
 use SpaceCatNinja\AwsDitTransformer\Builders\UrlBuilderInterface;
-use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
-use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
-use SpaceCatNinja\AwsDitTransformer\Support\GeometryHelpers;
 use SpaceCatNinja\AwsDitTransformer\Data\DitProfile;
 use SpaceCatNinja\AwsDitTransformer\Data\DitTransformedImageModel;
 use SpaceCatNinja\AwsDitTransformer\Data\TransformSpec;
-use spacecatninja\imagerx\exceptions\ImagerException;
-use spacecatninja\imagerx\models\ConfigModel;
-use spacecatninja\imagerx\services\ImagerService;
-use spacecatninja\imagerx\transformers\TransformerInterface;
+use SpaceCatNinja\AwsDitTransformer\Settings;
+use SpaceCatNinja\AwsDitTransformer\Support\DitHelpers;
+use SpaceCatNinja\AwsDitTransformer\Support\FormatHelpers;
+use SpaceCatNinja\AwsDitTransformer\Support\GeometryHelpers;
+use SpaceCatNinja\ImagerX\Data\ConfigModel;
+use SpaceCatNinja\ImagerX\Exceptions\ImagerException;
+use SpaceCatNinja\ImagerX\Services\ImagerService;
+use SpaceCatNinja\ImagerX\Transformers\TransformerInterface;
+
+use function CraftCms\Cms\t;
 
 /**
  * Transforms images with Dynamic Image Transformation for Amazon CloudFront (AWS DIT).
@@ -33,7 +34,7 @@ use spacecatninja\imagerx\transformers\TransformerInterface;
  * @author    André Elvan
  * @since     1.0.0
  */
-class AwsDit extends Component implements TransformerInterface
+class AwsDit implements TransformerInterface
 {
     // Public Methods
     // =========================================================================
@@ -81,11 +82,11 @@ class AwsDit extends Component implements TransformerInterface
 
         // Assets' Content-Type in S3 follows their extension. External URLs can have any, or none.
         if ($image instanceof Asset && !\in_array(FormatHelpers::normalizeFormat($spec->sourceExtension), $builder->getSourceFormats(), true)) {
-            throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'The {architecture} architecture of AWS DIT can not read `{extension}` images. It can read {formats}.', [
+            throw new ImagerException(t('The {architecture} architecture of AWS DIT can not read `{extension}` images. It can read {formats}.', [
                 'architecture' => $profile->architecture === DitProfile::ARCHITECTURE_ECS ? 'ECS' : 'Lambda',
                 'extension' => $spec->sourceExtension,
                 'formats' => implode(', ', $builder->getSourceFormats()),
-            ]));
+            ], 'imager-x-aws-dit-transformer'));
         }
 
         GeometryHelpers::calculate(
@@ -128,7 +129,7 @@ class AwsDit extends Component implements TransformerInterface
         $builder->prepareSpec($spec);
 
         foreach ($spec->warnings as $warning) {
-            Craft::warning($warning, __METHOD__);
+            Log::warning($warning);
         }
 
         return new DitTransformedImageModel(
@@ -153,25 +154,20 @@ class AwsDit extends Component implements TransformerInterface
      */
     private function getProfile(ConfigModel $config, array $transformerParams): DitProfile
     {
-        $settings = AwsDitTransformer::getInstance()?->getSettings();
-
-        if ($settings === null) {
-            throw new ImagerException('The AWS DIT transformer plugin is not installed.');
-        }
-
+        $settings = app(Settings::class);
         $name = $config->transformerConfig['profile'] ?? $transformerParams['profile'] ?? $settings->defaultProfile;
 
         if (!isset($settings->profiles[$name])) {
-            $msg = Craft::t('imager-x-aws-dit-transformer', 'AWS DIT profile "{profile}" does not exist.', ['profile' => $name]);
-            Craft::error($msg, __METHOD__);
+            $msg = t('AWS DIT profile "{profile}" does not exist.', ['profile' => $name], 'imager-x-aws-dit-transformer');
+            Log::error($msg);
             throw new ImagerException($msg);
         }
 
         $profile = new DitProfile($settings->profiles[$name]);
 
         if ($profile->distributionUrl === '') {
-            $msg = Craft::t('imager-x-aws-dit-transformer', 'No `distributionUrl` was given for AWS DIT profile "{profile}". Set it to the URL of your DIT CloudFront distribution.', ['profile' => $name]);
-            Craft::error($msg, __METHOD__);
+            $msg = t('No `distributionUrl` was given for AWS DIT profile "{profile}". Set it to the URL of your DIT CloudFront distribution.', ['profile' => $name], 'imager-x-aws-dit-transformer');
+            Log::error($msg);
             throw new ImagerException($msg);
         }
 
@@ -192,7 +188,7 @@ class AwsDit extends Component implements TransformerInterface
         return match ($profile->architecture) {
             DitProfile::ARCHITECTURE_LAMBDA => new LambdaUrlBuilder(),
             DitProfile::ARCHITECTURE_ECS => new EcsUrlBuilder(),
-            default => throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'Unknown AWS DIT architecture "{architecture}", use `lambda` or `ecs`.', ['architecture' => $profile->architecture])),
+            default => throw new ImagerException(t('Unknown AWS DIT architecture "{architecture}", use `lambda` or `ecs`.', ['architecture' => $profile->architecture], 'imager-x-aws-dit-transformer')),
         };
     }
 
