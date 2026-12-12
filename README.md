@@ -87,7 +87,8 @@ one from its cache. This can be turned off with the `cacheBust` setting.
 | `watermark` | Yes, see below | No |
 | `transformerParams` | DIT's edits, see below | DIT's URL transformations, see below |
 
-Images DIT can't create, like HEIC, BMP and SVG, are made as JPEG, or PNG for SVG, unless `format` is set.
+DIT can transform JPEG, PNG, WebP, TIFF, GIF, AVIF and SVG images. It can't read HEIC, HEIF, BMP or JXL images, and 
+the transformer throws an exception for assets in those formats. SVG images are made as PNG unless `format` is set.
 
 GIFs are kept as GIFs unless `format` is set. When an animated GIF is converted to a format that can't be animated, 
 the Lambda architecture uses the first frame. The ECS architecture can't do that, and makes an image of all the frames 

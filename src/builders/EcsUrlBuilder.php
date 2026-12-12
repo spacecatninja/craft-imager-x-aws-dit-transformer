@@ -42,8 +42,22 @@ class EcsUrlBuilder implements UrlBuilderInterface
      */
     public const QUALITY_FORMATS = ['jpeg', 'webp', 'avif'];
 
+    /**
+     * Source formats the ECS architecture can read. DIT also accepts the Content-Type `image/heif`, but sharp's
+     * prebuilt binaries can't decode HEVC, which most HEIF and all HEIC files use.
+     */
+    public const SOURCE_FORMATS = ['jpeg', 'png', 'webp', 'tiff', 'gif', 'avif', 'svg'];
+
     // Public Methods
     // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    public function getSourceFormats(): array
+    {
+        return self::SOURCE_FORMATS;
+    }
 
     /**
      * @inheritdoc

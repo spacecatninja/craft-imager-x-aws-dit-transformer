@@ -64,8 +64,7 @@ class FormatHelpers
     public static function resolveFormat(?string $requestedFormat, string $sourceExtension): array
     {
         $isRequested = $requestedFormat !== null && $requestedFormat !== '';
-        $format = strtolower($isRequested ? $requestedFormat : $sourceExtension);
-        $format = self::FORMAT_ALIASES[$format] ?? $format;
+        $format = self::normalizeFormat($isRequested ? $requestedFormat : $sourceExtension);
 
         if (\in_array($format, self::OUTPUT_FORMATS, true)) {
             return [$format, null];
@@ -75,6 +74,20 @@ class FormatHelpers
         $warning = $isRequested ? 'DIT can not create `' . $format . '` images, `' . $fallback . '` was used instead.' : null;
 
         return [$fallback, $warning];
+    }
+
+    /**
+     * Returns the format name for a format or file extension, ie `jpeg` for `JPG`.
+     *
+     * @param string $format
+     *
+     * @return string
+     */
+    public static function normalizeFormat(string $format): string
+    {
+        $format = strtolower($format);
+
+        return self::FORMAT_ALIASES[$format] ?? $format;
     }
 
     /**

@@ -22,8 +22,25 @@ use spacecatninja\imagerx\exceptions\ImagerException;
  */
 class LambdaUrlBuilder implements UrlBuilderInterface
 {
+    // Const Properties
+    // =========================================================================
+
+    /**
+     * Source formats the Lambda architecture can read. It recognizes them by their S3 Content-Type or their first
+     * bytes, and SVG only by its Content-Type.
+     */
+    public const SOURCE_FORMATS = ['jpeg', 'png', 'webp', 'tiff', 'gif', 'avif', 'svg'];
+
     // Public Methods
     // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    public function getSourceFormats(): array
+    {
+        return self::SOURCE_FORMATS;
+    }
 
     /**
      * @inheritdoc

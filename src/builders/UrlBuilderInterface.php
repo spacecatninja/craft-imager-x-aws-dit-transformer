@@ -20,6 +20,13 @@ use spacecatninja\awsdittransformer\models\TransformSpec;
 interface UrlBuilderInterface
 {
     /**
+     * Returns the source formats the architecture can read, with the names used in `FormatHelpers`.
+     *
+     * @return string[]
+     */
+    public function getSourceFormats(): array;
+
+    /**
      * Adapts the spec to what the architecture can do, before the transformed image's size is read from it.
      * Anything that has to be left out is added to the spec's warnings.
      *

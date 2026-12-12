@@ -79,6 +79,15 @@ class AwsDit extends Component implements TransformerInterface
 
         DitHelpers::populateSource($spec, $image, $profile);
 
+        // Assets' Content-Type in S3 follows their extension. External URLs can have any, or none.
+        if ($image instanceof Asset && !\in_array(FormatHelpers::normalizeFormat($spec->sourceExtension), $builder->getSourceFormats(), true)) {
+            throw new ImagerException(Craft::t('imager-x-aws-dit-transformer', 'The {architecture} architecture of AWS DIT can not read `{extension}` images. It can read {formats}.', [
+                'architecture' => $profile->architecture === DitProfile::ARCHITECTURE_ECS ? 'ECS' : 'Lambda',
+                'extension' => $spec->sourceExtension,
+                'formats' => implode(', ', $builder->getSourceFormats()),
+            ]));
+        }
+
         GeometryHelpers::calculate(
             $spec,
             $transform,
