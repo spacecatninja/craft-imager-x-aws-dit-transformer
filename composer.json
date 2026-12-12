@@ -2,7 +2,7 @@
     "name": "spacecatninja/imager-x-aws-dit-transformer",
     "description": "Dynamic Image Transformation for Amazon CloudFront (AWS DIT) transformer for Imager X",
     "type": "craft-plugin",
-    "version": "1.0.0",
+    "version": "2.0.0-beta.1",
     "license": "MIT",
     "keywords": [
         "craft",
